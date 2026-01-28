@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Chef! (No Server Ver)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="auth-screen" class="screen">
+        <div class="auth-card">
+            <h1 style="color: var(--primary-color); margin-bottom: 5px;">Burger Chef Tycoon</h1>
+            <p>BETA 3.1 (Local)</p>
+            <input type="text" id="username-input" placeholder="Ник повара..." maxlength="12">
+            <div class="difficulty-selector">
+                <button class="difficulty-btn light active" data-difficulty="light" onclick="selectDifficulty('light')">Огузок</button>
+                <button class="difficulty-btn pro" data-difficulty="pro" onclick="selectDifficulty('pro')">Шеф-повар</button>
+                <button class="difficulty-btn hell" data-difficulty="hell" onclick="selectDifficulty('hell')">Адская кухня</button>
+            </div>
+            <button class="btn-main" onclick="handleLogin()">Начать смену</button>
+            <button class="btn-main" style="background: #34495e;" onclick="showRecords()">Рекорды</button>
+        </div>
+    </div>
+
+    <div id="records-screen" class="screen">
+        <div class="shop-container" style="text-align: center;">
+            <h2>Топ поваров</h2>
+            <table class="records-list" id="records-table-body">
+                <!-- Контент генерируется JS -->
+            </table>
+            <button class="btn-main" onclick="closeRecords()">Назад</button>
+        </div>
+    </div>
+
+    <div id="shop-screen" class="screen">
+        <div class="shop-container">
+            <div class="shop-tabs">
+                <button class="shop-tab shop-tab-active" data-tab="summary" onclick="switchShopTab('summary')">Итоги</button>
+                <button class="shop-tab" data-tab="store" onclick="switchShopTab('store')">Магазин</button>
+                <button class="shop-tab" data-tab="restaurant" onclick="switchShopTab('restaurant')">Ресторан</button>
+                <button class="shop-tab" data-tab="reputation" onclick="switchShopTab('reputation')">Репутация</button>
+                <button class="shop-tab" data-tab="settings" onclick="switchShopTab('settings')">Настройки</button>
+            </div>
+
+            <div id="tab-summary" class="shop-tab-content shop-tab-content-active">
+                <h2 id="shop-title">Итоги смены</h2>
+                <div id="shift-results" class="shift-results-container">
+                    <!-- Данные заполняются функцией endShift() -->
+                </div>
+            </div>
+
+            <div id="tab-store" class="shop-tab-content">
+                <h2>Магазин</h2>
+                <div class="shop-sub-tabs">
+                    <button class="shop-sub-tab active" data-sub="menu" onclick="switchShopSubTab('menu')">Меню</button>
+                    <button class="shop-sub-tab" data-sub="equipment" onclick="switchShopSubTab('equipment')">Оборудование</button>
+                    <button class="shop-sub-tab" data-sub="services" onclick="switchShopSubTab('services')">Услуги</button>
+                </div>
+                
+                <div class="shop-store-layout">
+                    <div class="shop-sidebar" id="shop-sidebar-container">
+                        <div id="shop-category-list" class="shop-category-list"></div>
+                    </div>
+                    <div class="shop-items-area">
+                        <div id="shop-items-grid" class="shop-items-grid">
+                            <!-- Контент генерируется JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-restaurant" class="shop-tab-content">
+                <h2>Управление рестораном</h2>
+                <div class="restaurant-layout">
+                    <div class="restaurant-section">
+                        <h3>Оборудование</h3>
+                        <div class="equip-slots-container" id="active-equip-slots">
+                            <!-- Слоты генерируются JS -->
+                        </div>
+                    </div>
+                    <div class="restaurant-section">
+                        <h3>Настройка Меню</h3>
+                        <div class="menu-toggles-list" id="menu-toggles-list">
+                            <!-- Тогглы генерируются JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-reputation" class="shop-tab-content">
+                <h2>Репутация</h2>
+                <div id="reputation-content" class="reputation-container">
+                    <!-- Данные заполняются функцией updateReputationTab() -->
+                </div>
+            </div>
+
+            <div id="tab-settings" class="shop-tab-content">
+                <h2>Настройка управления</h2>
+                <div class="settings-list" id="settings-list">
+                    <!-- Заполняется JS -->
+                </div>
+                <div style="font-size:0.8rem; color:#7f8c8d; margin-top:10px;">
+                    <span style="font-weight:bold;">Инструкция:</span> Нажми на кнопку с клавишей, затем нажми новую клавишу на клавиатуре.
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="font-weight: bold; font-size: 1.2rem;">💰 Баланс: $<span id="shop-money">0</span></div>
+                <button class="btn-main" onclick="startNewShift()">Начать новую смену</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-screen" class="screen" style="flex-direction: column;">
+        <div id="sky-indicator"><div id="sun">&#x2600;&#xFE0F;</div></div>
+        
+        <header>
+            <div class="stat-box">
+                &#x1F468;&#x200D;&#x1F373; <span id="display-name">Chef</span>
+                <span id="difficulty-display" style="margin-left:6px; padding:2px 8px; border-radius:999px; font-size:0.7rem; font-weight:bold; background:#dfe6e9; color:#2d3436;">Лайт</span>
+            </div>
+            <div class="stat-box">&#x1F4B0; $<span id="game-money">0</span></div>
+            <div class="stat-box">&#x1F552; <span id="game-clock">08:00</span> <span id="rush-badge" class="rush-hour-badge">ЧАС ПИК!</span></div>
+            <div class="stat-box">&#x2B50; <span id="rating-display" class="rating-stars">★★★☆☆</span></div>
+        </header>
+
+        <div id="game-container">
+            <div id="customers-zone"></div>
+            <div id="assembly-zone">
+                <div class="trash-station" id="trash-ui" onclick="handleTrashClick()">
+                    <div class="trash-can" id="trash-icon">&#x1F5D1;&#xFE0F; <span id="trash-count" class="trash-count">5</span></div>
+                    <div style="font-weight:bold; font-size:0.7rem;" id="trash-label">[D] Мусор</div>
+                </div>
+
+                <div class="drink-station" id="drink-ui" style="visibility:hidden;">
+                    <div class="mug">
+                        <div class="mug-handle"></div>
+                        <div class="target-zone"></div>
+                        <div class="liquid" id="drink-liquid"></div>
+                    </div>
+                    <div id="drink-hint" style="font-weight:bold; font-size:0.7rem; text-align: center;">[V, O, W]</div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; align-items:center;">
+                    <div id="current-burger"></div>
+                    <div class="plate"></div>
+                </div>
+                
+                <div class="fryer-station" id="fryer-ui" style="visibility:hidden;">
+                    <div class="fryer-basket" id="fryer-basket">
+                        <div class="fryer-oil"></div>
+                        <div class="fries-visual" id="fries-visual" style="transform:translateY(50px)">🍟</div>
+                    </div>
+                    <div class="fry-bar"><div id="fry-bar-fill" class="fry-bar-fill"></div></div>
+                    <div id="fry-hint" style="font-weight:bold; font-size:0.7rem; text-align: center;">[F] Фри</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="controls"></div>
+        
+        <div style="padding: 15px; background: #f1f2f6; width: 100%; display: flex; justify-content: center; gap: 20px;">
+            <button class="btn-main" style="background: #ee5253;" onclick="clearBurger()" id="btn-reset">[Backspace] Сброс</button>
+            <button class="btn-main" style="background: #2ecc71;" onclick="serveCurrent()" id="btn-serve">[Enter] Подать!</button>
+        </div>
+    </div>
+
+    <!-- ВАЖНО: Порядок скриптов -->
+    <!-- 1. Данные -->
+    <script src="data.js"></script>
+    <!-- 2. Глобальное состояние -->
+    <script src="state.js"></script>
+    <!-- 3. Утилиты -->
+    <script src="utils.js"></script>
+    <!-- 4. Игровые модули -->
+    <script src="kitchen.js"></script>
+    <script src="customers.js"></script>
+    <script src="shop.js"></script>
+    <!-- 5. Главный цикл и запуск -->
+    <script src="main.js"></script>
+
+</body>
+</html>
